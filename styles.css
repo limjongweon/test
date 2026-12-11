@@ -258,3 +258,7 @@ body{padding-bottom:36px}
 .gallery figcaption{display:block}
 .gallery figcaption strong{display:block}
 .gallery figcaption span{display:block;margin-top:2px}
+/* 캐시플로우 키즈 구매 버튼 */
+.gallery figcaption .buy-btn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:4px;background:var(--gold);color:var(--navy-deep);font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.gallery figcaption .buy-btn span{color:inherit;font-size:inherit}
+.gallery figcaption .buy-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(227,179,65,.35)}
