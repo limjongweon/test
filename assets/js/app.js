@@ -418,7 +418,7 @@ async function logout(){
   $("#applicationPanel").hidden=true;
   $("#loginPanel").hidden=false;
   ["#vodList","#inquiryList","#instructorGallery","#applicationList"].forEach(id=>{const el=$(id); if(el) el.innerHTML="";});
-  $("#profileForm")?.reset(); clearCrop();
+  $("#profileForm")?.reset(); profCropper.clear();
   const pv=$("#profPhotoPreview"); if(pv) pv.hidden=true;
   loadPublicGallery(); loadTeam();
 }
@@ -470,6 +470,12 @@ async function loadPhotos(){
     });
   }
   const byId=new Map(data.map(p=>[String(p.id),p]));
+  // 이미 홈페이지에 공개된 사진은 버튼 대신 '공개됨'으로 표시합니다.
+  const publishedIds=new Set();
+  if(currentIsAdmin){
+    const {data:pub}=await sb.from("public_gallery").select("source_photo_id");
+    (pub||[]).forEach(g=>{ if(g.source_photo_id) publishedIds.add(String(g.source_photo_id)); });
+  }
   const card=p=>{
     const url=signed.get(p.storage_path);
     const media=!url
@@ -478,11 +484,13 @@ async function loadPhotos(){
         ?`<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
         :`<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title||"강의 현장 사진")}">`;
     const publish=(currentIsAdmin&&p.media_type!=="video"&&url)
-      ?`<button type="button" class="btn ghost small" data-publish-id="${escapeHtml(String(p.id))}">홈페이지에 공개하기</button>`:"";
+      ?(publishedIds.has(String(p.id))
+        ?`<span class="pub-badge">✓ 공개됨</span>`
+        :`<button type="button" class="btn ghost small" data-publish-id="${escapeHtml(String(p.id))}">홈페이지에 공개하기</button>`):"";
     const edit=currentIsAdmin
       ?`<button type="button" class="btn ghost small" data-edit-id="${escapeHtml(String(p.id))}">정보 수정</button>`:"";
     const actions=[edit,publish].filter(Boolean).join(" ");
-    return `<figure>${media}<figcaption>${escapeHtml(p.title||"")} · ${escapeHtml(p.place||"")} · ${escapeHtml(p.teacher||"")}${actions?"<br>"+actions:""}</figcaption></figure>`;
+    return `<figure>${media}<figcaption>${[p.title,p.lecture_date,p.place,p.target,p.teacher].filter(Boolean).map(escapeHtml).join(" · ")}${actions?"<br>"+actions:""}</figcaption></figure>`;
   };
   const gal=$("#instructorGallery");
   gal.innerHTML=data.map(card).join("");
@@ -527,7 +535,7 @@ function openEdit(kind,item){
   $("#editTeacher").value=item.teacher||"";
   $("#editTarget").value=item.target||"";
   $("#editTeacherRow").hidden=kind!=="photo";
-  $("#editTargetRow").hidden=kind!=="public";
+  $("#editTargetRow").hidden=false;
   $("#editStatus").textContent="";
   $("#editDialog").showModal();
 }
@@ -537,12 +545,11 @@ async function saveEdit(e){
   const status=$("#editStatus"), btn=$("#editSave");
   const title=$("#editName").value.trim();
   if(!title){status.textContent="제목을 입력해 주세요.";return;}
-  const base={title,place:$("#editPlace").value.trim()||null,lecture_date:$("#editDate").value||null};
+  const base={title,place:$("#editPlace").value.trim()||null,lecture_date:$("#editDate").value||null,target:$("#editTarget").value.trim()||null};
   const sb=await getSupabase().catch(()=>null); if(!sb) return;
   btn.disabled=true; status.textContent="저장하는 중입니다...";
   const isPublic=editState.kind==="public";
-  const patch=isPublic?{...base,target:$("#editTarget").value.trim()||null}
-                      :{...base,teacher:$("#editTeacher").value.trim()||null};
+  const patch=isPublic?base:{...base,teacher:$("#editTeacher").value.trim()||null};
   const {data,error}=await sb.from(isPublic?"public_gallery":"lecture_photos")
     .update(patch).eq("id",editState.id).select("id");
   btn.disabled=false;
@@ -555,7 +562,8 @@ async function publishPhoto(p,btn){
   const note=$("#photoStatus");
   if(!p||!currentIsAdmin) return;
   if(!confirm("이 사진을 홈페이지에 공개합니다.\n촬영된 분(아동 포함)과 기관·보호자의 사진 게시 동의를 확인하셨나요?")) return;
-  const target=(prompt("대상자를 입력해 주세요. 예: 초등학생, 일반 성인 (비우면 표시하지 않음)","")||"").trim();
+  let target=(p.target||"").trim();
+  if(!target) target=(prompt("대상자를 입력해 주세요. 예: 초등학생, 일반 성인 (비우면 표시하지 않음)","")||"").trim();
   const sb=await getSupabase().catch(()=>null); if(!sb) return;
   btn.disabled=true; note.textContent="공개 갤러리에 올리는 중입니다...";
   const dl=await sb.storage.from("lecture-photos").download(p.storage_path);
@@ -567,18 +575,18 @@ async function publishPhoto(p,btn){
   const up=await sb.storage.from("public-gallery").upload(path,dl.data,{contentType:dl.data.type});
   if(up.error){note.textContent="공개 업로드 실패: "+up.error.message;btn.disabled=false;return;}
   const {error}=await sb.from("public_gallery").insert({
-    title:p.title,place:p.place||null,target:target||null,lecture_date:p.lecture_date||null,storage_path:path});
+    title:p.title,place:p.place||null,target:target||null,lecture_date:p.lecture_date||null,storage_path:path,
+    source_photo_id:String(p.id)});
   if(error){await sb.storage.from("public-gallery").remove([path]);note.textContent="공개 정보 저장 실패: "+error.message;btn.disabled=false;return;}
   note.textContent="홈페이지 교육 현장에 공개했습니다.";
-  btn.textContent="공개됨";
-  loadPublicGallery();
+  loadPublicGallery(); loadPhotos();
 }
 async function unpublishPhoto(id,path){
   if(!currentIsAdmin||!confirm("이 사진을 홈페이지에서 내릴까요? (강사 공유용 원본은 그대로 남습니다)")) return;
   const sb=await getSupabase().catch(()=>null); if(!sb) return;
   const {error}=await sb.from("public_gallery").delete().eq("id",id);
   if(!error) await sb.storage.from("public-gallery").remove([path]);
-  loadPublicGallery();
+  loadPublicGallery(); loadPhotos();
 }
 
 /* ---------- VOD (승인된 강사만: DB에서 불러옴) ---------- */
@@ -598,21 +606,29 @@ async function loadVods(){
 }
 async function uploadPhoto(e){
   e.preventDefault();
-  const status=$("#photoStatus"), file=$("#photoFile").files[0];
-  if(!file) return;
+  const status=$("#photoStatus"), orig=$("#photoFile").files[0], btn=e.submitter;
+  if(!orig) return;
   const sb=await getSupabase().catch(()=>null);
   if(!sb){status.textContent="아직 사진 저장 연결 전입니다. Supabase 연결 후 업로드됩니다.";return;}
+  let file=orig;
+  if(shareCropper.active&&!$("#shareNoCrop").checked){
+    try{ file=new File([await shareCropper.toBlob(1280)],"photo.jpg",{type:"image/jpeg"}); }
+    catch{status.textContent="사진을 자르지 못했습니다. '자르지 않고 올리기'를 체크해 다시 시도해 주세요.";return;}
+  }
+  if(btn) btn.disabled=true; status.textContent="업로드하는 중입니다...";
   const path=`${Date.now()}-${file.name.replace(/[^\w.\-가-힣]/g,"_")}`;
   const up=await sb.storage.from("lecture-photos").upload(path,file);
-  if(up.error){status.textContent="업로드 실패: "+up.error.message;return;}
+  if(up.error){status.textContent="업로드 실패: "+up.error.message;if(btn)btn.disabled=false;return;}
   const {error}=await sb.from("lecture_photos").insert({
-    title:$("#photoTitle").value, lecture_date:$("#photoDate").value||null,
-    place:$("#photoPlace").value, teacher:$("#photoTeacher").value,
+    title:$("#photoTitle").value.trim(), lecture_date:$("#photoDate").value||null,
+    place:$("#photoPlace").value.trim(), target:$("#photoTarget").value.trim()||null,
+    teacher:$("#photoTeacher").value.trim(),
     visibility:"instructors",
     media_type:file.type.startsWith("video")?"video":"photo", storage_path:path
   });
+  if(btn) btn.disabled=false;
   status.textContent=error?"사진 정보 저장 실패: "+error.message:"업로드되었습니다.";
-  if(!error){e.target.reset();loadPhotos();}
+  if(!error){e.target.reset();shareCropper.clear();clearShareVideo();loadPhotos();}
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -677,71 +693,91 @@ async function resizeSquare(file,size){
   }finally{URL.revokeObjectURL(url);}
 }
 
-/* 사진 고르면 바로 미리보기, 끌어서 위치·확대 조절 후 저장 */
-const CROP=280;
-let crop=null; // {img, zoom, ox, oy}
-function cropGeom(){
-  const {img,zoom}=crop;
-  const s=Math.max(CROP/img.naturalWidth,CROP/img.naturalHeight)*zoom;
-  const w=img.naturalWidth*s, h=img.naturalHeight*s;
-  crop.ox=Math.min(0,Math.max(CROP-w,crop.ox));
-  crop.oy=Math.min(0,Math.max(CROP-h,crop.oy));
-  return {s,w,h};
+/* 사진 고르면 바로 미리보기 + 끌어서 위치·확대 조절 (프로필·강의 현장 공유 공용) */
+function makeCropper(o){
+  const W=o.W, H=o.H; let st=null;
+  const geom=()=>{
+    const {img,zoom}=st, s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*zoom;
+    const w=img.naturalWidth*s, h=img.naturalHeight*s;
+    st.ox=Math.min(0,Math.max(W-w,st.ox)); st.oy=Math.min(0,Math.max(H-h,st.oy));
+    return {s,w,h};
+  };
+  const draw=()=>{
+    const c=$(o.canvas); if(!c||!st) return;
+    const {w,h}=geom(), g=c.getContext("2d");
+    g.clearRect(0,0,W,H); g.drawImage(st.img,st.ox,st.oy,w,h);
+    g.strokeStyle="#fff"; g.lineWidth=2;
+    if(o.round){
+      const r=Math.min(W,H)/2-6;
+      g.fillStyle="rgba(10,42,71,.55)"; g.beginPath(); g.rect(0,0,W,H); g.arc(W/2,H/2,r,0,Math.PI*2,true); g.fill("evenodd");
+      g.beginPath(); g.arc(W/2,H/2,r,0,Math.PI*2); g.stroke();
+    }else g.strokeRect(3,3,W-6,H-6);
+  };
+  const clear=()=>{
+    st=null;
+    const box=$(o.box); if(box) box.hidden=true;
+    const z=$(o.zoom); if(z) z.value="1";
+  };
+  const toBlob=async outW=>{
+    const {w,h}=geom(), k=outW/W;
+    const c=document.createElement("canvas"); c.width=outW; c.height=Math.round(H*k);
+    c.getContext("2d").drawImage(st.img,st.ox*k,st.oy*k,w*k,h*k);
+    return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("toBlob")),"image/jpeg",0.85));
+  };
+  const bind=()=>{
+    const input=$(o.input), c=$(o.canvas), z=$(o.zoom); if(!input||!c||!z) return;
+    const say=m=>{const el=$(o.status); if(el) el.textContent=m;};
+    input.addEventListener("change",async()=>{
+      const f=input.files[0]; clear();
+      if(!f) return;
+      if(o.strict&&!/^image\/(jpeg|png|webp)$/.test(f.type)){ input.value=""; say("사진은 JPG, PNG, WEBP 파일만 올릴 수 있습니다."); return; }
+      if(!f.type.startsWith("image/")) return; // 영상은 따로 미리보기
+      const url=URL.createObjectURL(f);
+      try{
+        const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+        st={img,zoom:1,ox:0,oy:0};
+        const {w,h}=geom(); st.ox=(W-w)/2; st.oy=(H-h)/2;
+        $(o.box).hidden=false; say(""); draw();
+      }catch{
+        if(o.strict){ input.value=""; say("사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요."); }
+        else say("이 사진은 미리 볼 수 없어 원본 그대로 올라갑니다.");
+      }finally{URL.revokeObjectURL(url);}
+    });
+    z.addEventListener("input",()=>{
+      if(!st) return;
+      // 화면 가운데에 보이던 지점이 확대 후에도 가운데에 남도록 맞춥니다.
+      const old=geom().s, cx=(W/2-st.ox)/old, cy=(H/2-st.oy)/old;
+      st.zoom=Number(z.value);
+      const s=geom().s; st.ox=W/2-cx*s; st.oy=H/2-cy*s; draw();
+    });
+    let drag=null;
+    c.addEventListener("pointerdown",e=>{ if(!st) return; c.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy}; });
+    c.addEventListener("pointermove",e=>{
+      if(!drag||!st) return;
+      const k=W/c.getBoundingClientRect().width;
+      st.ox=drag.ox+(e.clientX-drag.x)*k; st.oy=drag.oy+(e.clientY-drag.y)*k; draw();
+    });
+    ["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,()=>{drag=null;}));
+  };
+  return {get active(){return !!st}, toBlob, clear, bind};
 }
-function drawCrop(){
-  const c=$("#cropCanvas"); if(!c||!crop) return;
-  const {w,h}=cropGeom(), g=c.getContext("2d");
-  g.clearRect(0,0,CROP,CROP);
-  g.drawImage(crop.img,crop.ox,crop.oy,w,h);
-  g.fillStyle="rgba(10,42,71,.55)";
-  g.beginPath(); g.rect(0,0,CROP,CROP); g.arc(CROP/2,CROP/2,CROP/2-6,0,Math.PI*2,true); g.fill("evenodd");
-  g.strokeStyle="#fff"; g.lineWidth=2;
-  g.beginPath(); g.arc(CROP/2,CROP/2,CROP/2-6,0,Math.PI*2); g.stroke();
+const profCropper=makeCropper({input:"#profPhoto",canvas:"#cropCanvas",zoom:"#cropZoom",box:"#cropBox",status:"#profileStatus",W:280,H:280,round:true,strict:true});
+const shareCropper=makeCropper({input:"#photoFile",canvas:"#shareCanvas",zoom:"#shareZoom",box:"#shareCropBox",status:"#photoStatus",W:320,H:240,round:false,strict:false});
+
+// 강의 현장 공유: 영상은 재생 미리보기
+let shareVideoUrl=null;
+function clearShareVideo(){
+  if(shareVideoUrl){URL.revokeObjectURL(shareVideoUrl);shareVideoUrl=null;}
+  const box=$("#shareVideoBox"); if(box) box.hidden=true;
+  const v=$("#shareVideo"); if(v) v.removeAttribute("src");
 }
-async function cropToBlob(size){
-  const {w,h}=cropGeom(), k=size/CROP;
-  const c=document.createElement("canvas"); c.width=c.height=size;
-  c.getContext("2d").drawImage(crop.img,crop.ox*k,crop.oy*k,w*k,h*k);
-  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("toBlob")),"image/jpeg",0.85));
-}
-function clearCrop(){
-  crop=null;
-  const box=$("#cropBox"); if(box) box.hidden=true;
-  const z=$("#cropZoom"); if(z) z.value="1";
-}
-function bindCrop(){
-  const input=$("#profPhoto"), c=$("#cropCanvas"), z=$("#cropZoom"); if(!input||!c||!z) return;
-  input.addEventListener("change",async()=>{
-    const f=input.files[0]; clearCrop();
-    if(!f) return;
-    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){
-      input.value=""; $("#profileStatus").textContent="사진은 JPG, PNG, WEBP 파일만 올릴 수 있습니다."; return;
-    }
-    const url=URL.createObjectURL(f);
-    try{
-      const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
-      crop={img,zoom:1,ox:0,oy:0};
-      const {w,h}=cropGeom(); crop.ox=(CROP-w)/2; crop.oy=(CROP-h)/2;
-      $("#cropBox").hidden=false; $("#profileStatus").textContent=""; drawCrop();
-    }catch{
-      input.value=""; $("#profileStatus").textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";
-    }finally{URL.revokeObjectURL(url);}
+function bindShareVideo(){
+  const input=$("#photoFile"); if(!input) return;
+  input.addEventListener("change",()=>{
+    clearShareVideo();
+    const f=input.files[0];
+    if(f&&f.type.startsWith("video/")){ shareVideoUrl=URL.createObjectURL(f); $("#shareVideo").src=shareVideoUrl; $("#shareVideoBox").hidden=false; }
   });
-  z.addEventListener("input",()=>{
-    if(!crop) return;
-    // 화면 가운데에 보이던 지점이 확대 후에도 가운데에 남도록 맞춥니다.
-    const old=cropGeom().s, cx=(CROP/2-crop.ox)/old, cy=(CROP/2-crop.oy)/old;
-    crop.zoom=Number(z.value);
-    const s=cropGeom().s; crop.ox=CROP/2-cx*s; crop.oy=CROP/2-cy*s; drawCrop();
-  });
-  let drag=null;
-  c.addEventListener("pointerdown",e=>{ if(!crop) return; c.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,ox:crop.ox,oy:crop.oy}; });
-  c.addEventListener("pointermove",e=>{
-    if(!drag||!crop) return;
-    const k=CROP/c.getBoundingClientRect().width;
-    crop.ox=drag.ox+(e.clientX-drag.x)*k; crop.oy=drag.oy+(e.clientY-drag.y)*k; drawCrop();
-  });
-  ["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,()=>{drag=null;}));
 }
 
 async function saveProfile(e){
@@ -757,7 +793,7 @@ async function saveProfile(e){
   if(file){
     if(!/^image\/(jpeg|png|webp)$/.test(file.type)){btn.disabled=false;status.textContent="사진은 JPG, PNG, WEBP 파일만 올릴 수 있습니다.";return;}
     let blob;
-    try{blob=crop?await cropToBlob(480):await resizeSquare(file,480);}catch{btn.disabled=false;status.textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";return;}
+    try{blob=profCropper.active?await profCropper.toBlob(480):await resizeSquare(file,480);}catch{btn.disabled=false;status.textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";return;}
     newPath=`${currentUser.id}/${Date.now()}.jpg`;
     const up=await sb.storage.from(PROFILE_BUCKET).upload(newPath,blob,{contentType:"image/jpeg"});
     if(up.error){btn.disabled=false;status.textContent="사진 업로드에 실패했습니다. 승인된 강사로 로그인했는지 확인해 주세요.";return;}
@@ -776,7 +812,7 @@ async function saveProfile(e){
     return;
   }
   if(oldPath) sb.storage.from(PROFILE_BUCKET).remove([oldPath]).catch(()=>{});
-  $("#profPhoto").value=""; clearCrop();
+  $("#profPhoto").value=""; profCropper.clear();
   status.textContent=row.published?"저장했습니다. 홈페이지 강사 소개에 공개 중입니다.":"저장했습니다. 공개에 동의하기 전까지는 홈페이지에 나타나지 않습니다.";
   await loadMyProfile(); loadTeam();
 }
@@ -798,7 +834,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#logoutBtn")?.addEventListener("click",logout);
   $("#editForm")?.addEventListener("submit",saveEdit);
   $("#profileForm")?.addEventListener("submit",saveProfile);
-  bindCrop();
+  profCropper.bind(); shareCropper.bind(); bindShareVideo();
   loadTeam();
   $("#editCancel")?.addEventListener("click",()=>$("#editDialog").close());
   $("#applicationLogoutBtn")?.addEventListener("click",logout);

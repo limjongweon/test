@@ -24,7 +24,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612152118">
+<link rel="stylesheet" href="assets/css/style.css?v=202612152124">
 </head>
 <body>
 <header class="site-header">
@@ -300,10 +300,20 @@
         <p>강의 후 사진과 짧은 영상을 올려 승인된 강사끼리만 함께 봅니다. 올린 사진은 공개 홈페이지에 직접 노출되지 않습니다.</p>
         <form id="photoForm" class="form-card">
           <label>사진/짧은 영상 <input type="file" id="photoFile" accept="image/*,video/mp4" required></label>
-          <label>강의명 <input id="photoTitle" required></label>
-          <label>날짜 <input type="date" id="photoDate"></label>
-          <label>장소 <input id="photoPlace"></label>
-          <label>강사 이름 <input id="photoTeacher"></label>
+          <div class="crop-box" id="shareCropBox" hidden>
+            <canvas id="shareCanvas" width="320" height="240" aria-label="사진 자르기 미리보기"></canvas>
+            <label class="crop-zoom">확대 <input type="range" id="shareZoom" min="1" max="3" step="0.01" value="1"></label>
+            <label class="consent"><input type="checkbox" id="shareNoCrop"> 자르지 않고 원본 그대로 올리기</label>
+            <p class="note">사진을 끌어서 위치를 맞추세요. 테두리 안쪽(가로 4:3)이 올라갑니다.</p>
+          </div>
+          <div class="crop-box" id="shareVideoBox" hidden>
+            <video id="shareVideo" controls playsinline muted></video>
+          </div>
+          <label>강의명 <input id="photoTitle" required maxlength="100"></label>
+          <label>일시(강의 날짜) <input type="date" id="photoDate" required></label>
+          <label>장소 <input id="photoPlace" required maxlength="100" placeholder="예: 인천 서운도서관"></label>
+          <label>대상자 <input id="photoTarget" required maxlength="60" placeholder="예: 초등학생, 일반 성인"></label>
+          <label>강사 이름 <input id="photoTeacher" maxlength="60"></label>
           <p class="note">공개 범위: 승인된 강사와 관리자만 볼 수 있습니다.</p>
           <button class="btn primary" type="submit">업로드</button>
           <p class="note" id="photoStatus" role="status"></p>
@@ -374,7 +384,7 @@
   </div>
 </footer>
 
-<script src="config.js?v=202612152118" onerror="window.__KEFA_CONFIG_MISSING=true"></script>
-<script src="assets/js/app.js?v=202612152118"></script>
+<script src="config.js?v=202612152124" onerror="window.__KEFA_CONFIG_MISSING=true"></script>
+<script src="assets/js/app.js?v=202612152124"></script>
 </body>
 </html>

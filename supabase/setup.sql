@@ -96,3 +96,9 @@ insert into public.vods (title, embed_url, sort_order)
 select '1. 합리적 소비(5분)',
        'https://drive.google.com/file/d/1aN1VLI67GKEstaJBTKNH7-BGrXW1C0hk/preview', 1
 where not exists (select 1 from public.vods);
+
+-- 강의 현장 공유: 대상자 입력 칸
+alter table public.lecture_photos add column if not exists target text check (length(target) <= 60);
+
+-- 공개된 사진 표시: 공개 갤러리에 원본 사진 번호를 기록
+alter table public.public_gallery add column if not exists source_photo_id text;
