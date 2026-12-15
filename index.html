@@ -137,16 +137,8 @@
     <p>큰 숫자를 내세우기보다, 강사진이 직접 다녀온 도서관과 학교, 기관을 하나하나 기록합니다.</p>
     <p class="summary"><strong>2023년 5월 ~ 2026년 12월 · 강의 63회</strong> · 인천, 강원, 경기 파주·평택, 대구, 충남 논산·천안, 부산, 충북 외</p>
     <h2>현장 갤러리</h2>
-    <div class="field-cards">
-      <figure class="field-card tint-a"><img src="kids-board.jpg" width="1400" height="1029" loading="lazy" alt="인천 남동논현도서관 경제교육 현장"><figcaption><strong><span>인천</span><span>남동논현도서관</span></strong><i></i><span class="field-target">대상자 : 일반 성인</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-b"><img src="cashflow-game.jpg" width="1024" height="679" loading="lazy" alt="인천 화도진도서관 경제교육 현장"><figcaption><strong><span>인천</span><span>화도진도서관</span></strong><i></i><span class="field-target">대상자 : 일반 성인</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-c"><img src="kids-board.jpg" width="1400" height="1029" loading="lazy" alt="인천비즈니스고 경제교육 현장"><figcaption><strong><span>인천비즈니스고</span></strong><i></i><span class="field-target">대상자 : 고등학생</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-d"><img src="cashflow-game.jpg" width="1024" height="679" loading="lazy" alt="인천생활과학고 경제교육 현장"><figcaption><strong><span>인천생활과학고</span></strong><i></i><span class="field-target">대상자 : 고등학생</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-b"><img src="kids-board.jpg" width="1400" height="1029" loading="lazy" alt="송도국제도시도서관 경제교육 현장"><figcaption><strong><span>인천</span><span>송도국제도시도서관</span></strong><i></i><span class="field-target">대상자 : 일반 시민</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-a"><img src="cashflow-game.jpg" width="1024" height="679" loading="lazy" alt="한국폴리텍대학 인천캠퍼스 경제교육 현장"><figcaption><strong><span>한국폴리텍대학</span><span>인천캠퍼스</span></strong><i></i><span class="field-target">대상자 : 성인</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-d"><img src="kids-board.jpg" width="1400" height="1029" loading="lazy" alt="청년일자리센터 경제교육 현장"><figcaption><strong><span>인천</span><span>청년일자리센터</span></strong><i></i><span class="field-target">대상자 : 청년</span><small>한국경제금융교육원</small></figcaption></figure>
-      <figure class="field-card tint-c"><img src="cashflow-game.jpg" width="1024" height="679" loading="lazy" alt="인천해사고 경제교육 현장"><figcaption><strong><span>인천해사고</span></strong><i></i><span class="field-target">대상자 : 고등학생</span><small>한국경제금융교육원</small></figcaption></figure>
-    </div>
+    <div class="field-cards" id="publicGallery"></div>
+    <p class="note" id="galleryEmpty">현장 사진은 준비되는 대로 이곳에 올라옵니다. 지금까지 다녀온 곳은 아래 월별 기록에서 확인하실 수 있습니다.</p>
     <h2>월별 다녀온 곳</h2>
     <div id="monthlyRecords"></div>
     <h3>예정된 강의</h3>
@@ -302,13 +294,7 @@
       <div class="tab-panel" data-panel="vod" hidden>
         <h2>VOD 강의</h2>
         <p class="note">VOD는 관리자만 등록·업로드하고, 강사는 보기만 합니다.</p>
-        <article class="card">
-          <h3>1. 합리적 소비(5분)</h3>
-          <div class="video-box">
-            <iframe title="합리적 소비 VOD" src="https://drive.google.com/file/d/1aN1VLI67GKEstaJBTKNH7-BGrXW1C0hk/preview" allow="autoplay" allowfullscreen loading="lazy"></iframe>
-          </div>
-          <p class="note">드라이브 공유 권한 때문에 재생이 안 될 수 있습니다. <a href="https://drive.google.com/file/d/1aN1VLI67GKEstaJBTKNH7-BGrXW1C0hk/view?usp=drivesdk" target="_blank" rel="noopener">드라이브에서 열기</a></p>
-        </article>
+        <div id="vodList"><p class="note">승인된 강사로 로그인하면 VOD 목록이 표시됩니다.</p></div>
       </div>
 
     </div>

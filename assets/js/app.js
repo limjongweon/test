@@ -223,7 +223,7 @@ async function checkInstructorAccess(){
   if(!adminRes.error&&adminRes.data){
     currentIsAdmin=true;
     enterInstructor(`${adminRes.data.name||email} 관리자님`,true);
-    loadNotices(); loadInquiries(); loadPhotos(); loadApplications();
+    loadNotices(); loadInquiries(); loadPhotos(); loadVods(); loadApplications(); loadPublicGallery();
     return;
   }
   currentIsAdmin=false;
@@ -239,7 +239,7 @@ async function checkInstructorAccess(){
   currentApplication=appRes.data||null;
   if(currentApplication&&currentApplication.status==="approved"){
     enterInstructor(`${currentApplication.name||email} 강사님`,false);
-    loadNotices(); loadInquiries(); loadPhotos();
+    loadNotices(); loadInquiries(); loadPhotos(); loadVods();
     return;
   }
   // 미신청/대기 중/거절: 강사 화면 대신 승인 신청 화면
@@ -407,6 +407,8 @@ async function logout(){
   $("#instructorApp").hidden=true;
   $("#applicationPanel").hidden=true;
   $("#loginPanel").hidden=false;
+  ["#vodList","#inquiryList","#instructorGallery","#applicationList"].forEach(id=>{const el=$(id); if(el) el.innerHTML="";});
+  loadPublicGallery();
 }
 
 /* ---------- 강사 데이터 (Supabase 연결 시) ---------- */
@@ -419,12 +421,26 @@ async function loadNotices(){
 }
 async function loadInquiries(){
   const sb=await getSupabase().catch(()=>null); if(!sb) return;
-  const {data}=await sb.from("inquiries").select("*").order("created_at",{ascending:false});
-  if(data) $("#inquiryList").innerHTML=data.length?data.map(q=>
-    `<article class="card"><h3>${escapeHtml(q.type||"문의")} · ${escapeHtml(q.name)}</h3>
-     <p>${escapeHtml(q.org||"")} ${escapeHtml(q.phone||"")}</p><p>${escapeHtml(q.message||"")}</p>
+  const box=$("#inquiryList");
+  if(currentIsAdmin){
+    const {data}=await sb.from("inquiries").select("*").order("created_at",{ascending:false});
+    if(data) box.innerHTML=data.length?data.map(q=>
+      `<article class="card"><h3>${escapeHtml(q.type||"문의")} · ${escapeHtml(q.name)}</h3>
+       <p>${escapeHtml(q.org||"")} ${escapeHtml(q.phone||"")}</p><p>${escapeHtml(q.message||"")}</p>
+       <p class="note">${new Date(q.created_at).toLocaleString("ko-KR")}</p></article>`).join("")
+      :"<p class='note'>아직 문의가 없습니다.</p>";
+    return;
+  }
+  // 일반 강사: 이름·연락처는 가져오지 않습니다 (DB 뷰도 두 항목을 제공하지 않음)
+  const {data,error}=await sb.from("inquiries_for_instructors")
+    .select("id,type,org,message,created_at").order("created_at",{ascending:false});
+  if(error){box.innerHTML="<p class='note'>문의 내역을 불러오지 못했습니다.</p>";return;}
+  const head="<p class='note'>고객 이름과 연락처는 개인정보 보호를 위해 관리자만 볼 수 있습니다.</p>";
+  box.innerHTML=head+(data.length?data.map(q=>
+    `<article class="card"><h3>${escapeHtml(q.type||"문의")}${q.org?" · "+escapeHtml(q.org):""}</h3>
+     <p>${escapeHtml(q.message||"")}</p>
      <p class="note">${new Date(q.created_at).toLocaleString("ko-KR")}</p></article>`).join("")
-    :"<p class='note'>아직 문의가 없습니다.</p>";
+    :"<p class='note'>아직 문의가 없습니다.</p>");
 }
 async function loadPhotos(){
   const sb=await getSupabase().catch(()=>null); if(!sb) return;
@@ -441,6 +457,7 @@ async function loadPhotos(){
       if(item&&item.signedUrl&&!item.error) signed.set(item.path,item.signedUrl);
     });
   }
+  const byId=new Map(data.map(p=>[String(p.id),p]));
   const card=p=>{
     const url=signed.get(p.storage_path);
     const media=!url
@@ -448,9 +465,81 @@ async function loadPhotos(){
       :p.media_type==="video"
         ?`<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
         :`<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title||"강의 현장 사진")}">`;
-    return `<figure>${media}<figcaption>${escapeHtml(p.title||"")} · ${escapeHtml(p.place||"")} · ${escapeHtml(p.teacher||"")}</figcaption></figure>`;
+    const publish=(currentIsAdmin&&p.media_type!=="video"&&url)
+      ?`<button type="button" class="btn ghost small" data-publish-id="${escapeHtml(String(p.id))}">홈페이지에 공개하기</button>`:"";
+    return `<figure>${media}<figcaption>${escapeHtml(p.title||"")} · ${escapeHtml(p.place||"")} · ${escapeHtml(p.teacher||"")}${publish?"<br>"+publish:""}</figcaption></figure>`;
   };
-  $("#instructorGallery").innerHTML=data.map(card).join("");
+  const gal=$("#instructorGallery");
+  gal.innerHTML=data.map(card).join("");
+  $$("[data-publish-id]",gal).forEach(btn=>btn.addEventListener("click",()=>publishPhoto(byId.get(btn.dataset.publishId),btn)));
+}
+
+/* ---------- 공개 현장 갤러리 (홈페이지 교육 현장) ---------- */
+async function loadPublicGallery(){
+  const box=$("#publicGallery"); if(!box) return;
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  const {data,error}=await sb.from("public_gallery").select("*")
+    .order("lecture_date",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}).limit(60);
+  if(error||!data||!data.length){box.innerHTML="";const e=$("#galleryEmpty");if(e)e.hidden=false;return;}
+  const e=$("#galleryEmpty"); if(e) e.hidden=true;
+  const tints=["a","b","c","d"];
+  box.innerHTML=data.map((g,i)=>{
+    const {data:u}=sb.storage.from("public-gallery").getPublicUrl(g.storage_path);
+    const label=[g.place,g.title].filter(Boolean);
+    return `<figure class="field-card tint-${tints[i%4]}">
+      <img src="${escapeHtml(u.publicUrl)}" alt="${escapeHtml(label.join(" "))} 경제교육 현장" loading="lazy">
+      <figcaption><strong>${label.map(t=>`<span>${escapeHtml(t)}</span>`).join("")}</strong><i></i>
+      ${g.target?`<span class="field-target">대상자 : ${escapeHtml(g.target)}</span>`:""}
+      <small>한국경제금융교육원</small></figcaption>
+      ${currentIsAdmin?`<button type="button" class="gal-del btn small" data-unpublish-id="${escapeHtml(String(g.id))}" data-path="${escapeHtml(g.storage_path)}">내리기</button>`:""}
+    </figure>`;
+  }).join("");
+  $$("[data-unpublish-id]",box).forEach(btn=>btn.addEventListener("click",()=>unpublishPhoto(btn.dataset.unpublishId,btn.dataset.path)));
+}
+async function publishPhoto(p,btn){
+  const note=$("#photoStatus");
+  if(!p||!currentIsAdmin) return;
+  if(!confirm("이 사진을 홈페이지에 공개합니다.\n촬영된 분(아동 포함)과 기관·보호자의 사진 게시 동의를 확인하셨나요?")) return;
+  const target=(prompt("대상자를 입력해 주세요. 예: 초등학생, 일반 성인 (비우면 표시하지 않음)","")||"").trim();
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  btn.disabled=true; note.textContent="공개 갤러리에 올리는 중입니다...";
+  const dl=await sb.storage.from("lecture-photos").download(p.storage_path);
+  if(dl.error){note.textContent="원본 사진을 불러오지 못했습니다.";btn.disabled=false;return;}
+  const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[dl.data.type];
+  if(!ext){note.textContent="공개는 JPG·PNG·WebP 사진만 가능합니다. (영상·HEIC 제외)";btn.disabled=false;return;}
+  // 원본 파일명(이름이 들어 있을 수 있음)은 쓰지 않고 새 이름으로 올립니다.
+  const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const up=await sb.storage.from("public-gallery").upload(path,dl.data,{contentType:dl.data.type});
+  if(up.error){note.textContent="공개 업로드 실패: "+up.error.message;btn.disabled=false;return;}
+  const {error}=await sb.from("public_gallery").insert({
+    title:p.title,place:p.place||null,target:target||null,lecture_date:p.lecture_date||null,storage_path:path});
+  if(error){await sb.storage.from("public-gallery").remove([path]);note.textContent="공개 정보 저장 실패: "+error.message;btn.disabled=false;return;}
+  note.textContent="홈페이지 교육 현장에 공개했습니다.";
+  btn.textContent="공개됨";
+  loadPublicGallery();
+}
+async function unpublishPhoto(id,path){
+  if(!currentIsAdmin||!confirm("이 사진을 홈페이지에서 내릴까요? (강사 공유용 원본은 그대로 남습니다)")) return;
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  const {error}=await sb.from("public_gallery").delete().eq("id",id);
+  if(!error) await sb.storage.from("public-gallery").remove([path]);
+  loadPublicGallery();
+}
+
+/* ---------- VOD (승인된 강사만: DB에서 불러옴) ---------- */
+async function loadVods(){
+  const box=$("#vodList"); if(!box) return;
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  const {data,error}=await sb.from("vods").select("*").order("sort_order",{ascending:true});
+  if(error){box.innerHTML="<p class='note'>VOD 목록을 불러오지 못했습니다.</p>";return;}
+  if(!data.length){box.innerHTML="<p class='note'>등록된 VOD가 없습니다.</p>";return;}
+  const ok=/^https:\/\/(drive\.google\.com\/file\/d\/[\w-]+\/preview|www\.youtube\.com\/embed\/[\w-]+)/;
+  box.innerHTML=data.filter(v=>ok.test(v.embed_url||"")).map(v=>{
+    const open=v.embed_url.replace(/\/preview.*$/,"/view");
+    return `<article class="card"><h3>${escapeHtml(v.title)}</h3>
+      <div class="video-box"><iframe title="${escapeHtml(v.title)}" src="${escapeHtml(v.embed_url)}" allow="autoplay" allowfullscreen loading="lazy"></iframe></div>
+      ${v.embed_url.includes("drive.google.com")?`<p class="note">재생이 안 되면 <a href="${escapeHtml(open)}" target="_blank" rel="noopener">드라이브에서 열기</a></p>`:""}</article>`;
+  }).join("")||"<p class='note'>등록된 VOD가 없습니다.</p>";
 }
 async function uploadPhoto(e){
   e.preventDefault();
@@ -499,5 +588,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       loadApplications();
     });
   }
+  loadPublicGallery();
   checkInstructorAccess();
 });

@@ -340,3 +340,8 @@ video{max-width:100%}
 .form-card label.consent{display:flex;align-items:center;gap:8px;font-weight:500}
 .form-card label.consent input{width:auto;margin:0}
 .site-footer .biz{font-size:14px;opacity:.85}
+
+/* 공개 현장 갤러리 */
+.field-cards:empty{display:none}
+.field-card .gal-del{position:absolute;top:8px;right:8px;z-index:2;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.92);color:var(--navy)}
+.gallery figcaption .btn{margin-top:8px}
