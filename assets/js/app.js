@@ -477,11 +477,15 @@ async function loadPhotos(){
         :`<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title||"강의 현장 사진")}">`;
     const publish=(currentIsAdmin&&p.media_type!=="video"&&url)
       ?`<button type="button" class="btn ghost small" data-publish-id="${escapeHtml(String(p.id))}">홈페이지에 공개하기</button>`:"";
-    return `<figure>${media}<figcaption>${escapeHtml(p.title||"")} · ${escapeHtml(p.place||"")} · ${escapeHtml(p.teacher||"")}${publish?"<br>"+publish:""}</figcaption></figure>`;
+    const edit=currentIsAdmin
+      ?`<button type="button" class="btn ghost small" data-edit-id="${escapeHtml(String(p.id))}">정보 수정</button>`:"";
+    const actions=[edit,publish].filter(Boolean).join(" ");
+    return `<figure>${media}<figcaption>${escapeHtml(p.title||"")} · ${escapeHtml(p.place||"")} · ${escapeHtml(p.teacher||"")}${actions?"<br>"+actions:""}</figcaption></figure>`;
   };
   const gal=$("#instructorGallery");
   gal.innerHTML=data.map(card).join("");
   $$("[data-publish-id]",gal).forEach(btn=>btn.addEventListener("click",()=>publishPhoto(byId.get(btn.dataset.publishId),btn)));
+  $$("[data-edit-id]",gal).forEach(btn=>btn.addEventListener("click",()=>openEdit("photo",byId.get(btn.dataset.editId))));
 }
 
 /* ---------- 공개 현장 갤러리 (홈페이지 교육 현장) ---------- */
@@ -501,11 +505,50 @@ async function loadPublicGallery(){
       <figcaption><strong>${label.map(t=>`<span>${escapeHtml(t)}</span>`).join("")}</strong><i></i>
       ${g.target?`<span class="field-target">대상자 : ${escapeHtml(g.target)}</span>`:""}
       <small>한국경제금융교육원</small></figcaption>
+      ${currentIsAdmin?`<button type="button" class="gal-edit btn small" data-pubedit-id="${escapeHtml(String(g.id))}">수정</button>`:""}
       ${currentIsAdmin?`<button type="button" class="gal-del btn small" data-unpublish-id="${escapeHtml(String(g.id))}" data-path="${escapeHtml(g.storage_path)}">내리기</button>`:""}
     </figure>`;
   }).join("");
+  const pubById=new Map(data.map(g=>[String(g.id),g]));
+  $$("[data-pubedit-id]",box).forEach(btn=>btn.addEventListener("click",()=>openEdit("public",pubById.get(btn.dataset.pubeditId))));
   $$("[data-unpublish-id]",box).forEach(btn=>btn.addEventListener("click",()=>unpublishPhoto(btn.dataset.unpublishId,btn.dataset.path)));
 }
+/* ---------- 사진 정보 수정 (관리자) ---------- */
+let editState=null;
+function openEdit(kind,item){
+  if(!currentIsAdmin||!item) return;
+  editState={kind,id:item.id};
+  $("#editHeading").textContent=kind==="public"?"공개 사진 정보 수정":"사진 정보 수정";
+  $("#editName").value=item.title||"";
+  $("#editPlace").value=item.place||"";
+  $("#editDate").value=item.lecture_date||"";
+  $("#editTeacher").value=item.teacher||"";
+  $("#editTarget").value=item.target||"";
+  $("#editTeacherRow").hidden=kind!=="photo";
+  $("#editTargetRow").hidden=kind!=="public";
+  $("#editStatus").textContent="";
+  $("#editDialog").showModal();
+}
+async function saveEdit(e){
+  e.preventDefault();
+  if(!currentIsAdmin||!editState) return;
+  const status=$("#editStatus"), btn=$("#editSave");
+  const title=$("#editName").value.trim();
+  if(!title){status.textContent="제목을 입력해 주세요.";return;}
+  const base={title,place:$("#editPlace").value.trim()||null,lecture_date:$("#editDate").value||null};
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  btn.disabled=true; status.textContent="저장하는 중입니다...";
+  const isPublic=editState.kind==="public";
+  const patch=isPublic?{...base,target:$("#editTarget").value.trim()||null}
+                      :{...base,teacher:$("#editTeacher").value.trim()||null};
+  const {data,error}=await sb.from(isPublic?"public_gallery":"lecture_photos")
+    .update(patch).eq("id",editState.id).select("id");
+  btn.disabled=false;
+  if(error||!data||!data.length){status.textContent="저장하지 못했습니다. 관리자 계정으로 로그인했는지 확인해 주세요.";return;}
+  $("#editDialog").close(); editState=null;
+  if(isPublic) loadPublicGallery(); else loadPhotos();
+}
+
 async function publishPhoto(p,btn){
   const note=$("#photoStatus");
   if(!p||!currentIsAdmin) return;
@@ -586,6 +629,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#photoForm")?.addEventListener("submit",uploadPhoto);
   $("#googleLoginBtn")?.addEventListener("click",googleLogin);
   $("#logoutBtn")?.addEventListener("click",logout);
+  $("#editForm")?.addEventListener("submit",saveEdit);
+  $("#editCancel")?.addEventListener("click",()=>$("#editDialog").close());
   $("#applicationLogoutBtn")?.addEventListener("click",logout);
   $("#applicationForm")?.addEventListener("submit",submitApplication);
   const preview=$("#previewBtn");

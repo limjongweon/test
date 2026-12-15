@@ -314,6 +314,22 @@
 </section>
 </main>
 
+<dialog id="editDialog" class="edit-dialog">
+  <form id="editForm" class="form-card">
+    <h2 id="editHeading">사진 정보 수정</h2>
+    <label>제목 <input id="editName" required maxlength="100"></label>
+    <label>장소 <input id="editPlace" maxlength="100"></label>
+    <label>날짜 <input type="date" id="editDate"></label>
+    <label id="editTeacherRow">강사 이름 <input id="editTeacher" maxlength="60"></label>
+    <label id="editTargetRow">대상자 <input id="editTarget" maxlength="60" placeholder="예: 초등학생, 일반 성인"></label>
+    <p class="note" id="editStatus" role="status"></p>
+    <div class="btn-row">
+      <button class="btn primary" type="submit" id="editSave">저장</button>
+      <button class="btn ghost" type="button" id="editCancel">취소</button>
+    </div>
+  </form>
+</dialog>
+
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>한국경제금융교육원</strong> · 보드게임 기반 어린이 체험형 경제교육</p>
