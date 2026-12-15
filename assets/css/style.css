@@ -1,0 +1,330 @@
+:root{
+  --ivory:#fdf7e9; --paper:#fffdf6; --navy:#12283f; --navy2:#1d3d5c;
+  --yellow:#f2b705; --kakao:#fee500; --ink:#1c2b3a; --muted:#5b6b7a;
+  --line:#e7dcc3; --card:#ffffff; --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:var(--ivory);color:var(--ink);line-height:1.65}
+a{color:var(--navy2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.section{padding:42px 20px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.2;color:var(--navy);margin:.2em 0 .4em}
+h2{font-size:clamp(22px,3.4vw,32px);color:var(--navy);margin:1.2em 0 .5em}
+h3{color:var(--navy)}
+.eyebrow{font-weight:700;color:var(--navy2);background:#eaf0f7;display:inline-block;padding:6px 14px;border-radius:999px}
+.lead{font-size:19px;color:var(--muted);max-width:720px}
+.note{color:var(--muted);font-size:14px}
+.tag{font-weight:700;color:var(--navy2)}
+
+/* 헤더: 기존 홈페이지처럼 진한 네이비, 로고·기관명·강사전용 겹침 방지 */
+.site-header{position:sticky;top:0;z-index:20;background:#0a2a47;border-bottom:1px solid rgba(255,255,255,.12)}
+.header-inner{max-width:1080px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:16px;text-decoration:none;min-width:0;flex:1}
+.brand img{flex:none;width:118px;height:44px;object-fit:contain}
+.brand-name{font-weight:800;color:#fff;font-size:20px;letter-spacing:-.01em;white-space:nowrap;border-left:1px solid rgba(255,255,255,.35);padding-left:16px}
+.menu-btn{flex:none;margin-left:auto;width:46px;height:46px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px}
+.menu-btn span{display:block;width:30px;height:3px;background:#fff;border-radius:2px}
+.main-nav{max-width:1080px;margin:0 auto;padding:6px 20px 18px;display:flex;flex-direction:column;gap:4px}
+.main-nav[hidden]{display:none}
+.main-nav a{text-decoration:none;font-weight:700;font-size:17px;color:#e8eff7;padding:11px 12px;border-radius:12px}
+.main-nav a:hover{background:rgba(255,255,255,.08)}
+.main-nav a.active{background:var(--yellow);color:var(--navy)}
+.main-nav a.nav-instructor{color:#f5b921}
+.main-nav a.nav-instructor.active{background:var(--yellow);color:var(--navy)}
+@media(max-width:560px){
+  .header-inner{padding:14px 16px;gap:10px}
+  .brand{gap:11px}
+  .brand img{width:92px;height:36px}
+  .brand-name{font-size:16px;padding-left:11px}
+  .menu-btn{width:42px;height:42px}
+  .main-nav{padding:4px 16px 16px}
+}
+
+/* 홈 히어로: 기존 홈페이지 네이비 첫 화면 */
+.hero-band{background:#0a2a47;color:#fff}
+.hero{padding:72px 20px 84px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-eyebrow{color:#63d6a4;font-weight:800;font-size:clamp(16px,2.8vw,21px);margin:0 0 22px;text-align:center;letter-spacing:-.01em}
+.hero h1{color:#fff;font-size:clamp(42px,8vw,68px);font-weight:900;line-height:1.22;margin:0 0 28px;letter-spacing:-.02em;text-align:center}
+.hero-accent{color:#f5b921}
+.hero .lead{color:#eef4fb;font-size:clamp(17px,3vw,21px);line-height:1.8;max-width:780px;margin:0 auto;text-align:center}
+.hero-btns{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;margin-top:44px;width:100%}
+.hero-btns .btn{min-width:min(360px,86vw);text-align:center;padding:18px 30px;font-size:19px;border-radius:18px}
+.btn.hero-primary{background:#f5b921;color:#12283f}
+.btn.hero-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75)}
+.cert-strip{background:#f5b921;color:#12283f;text-align:center}
+.cert-strip-inner{padding-top:22px;padding-bottom:22px;text-align:center}
+.cert-strip p{margin:0;font-size:clamp(17px,3vw,22px);line-height:1.55;text-align:center}
+.cert-strip-link{display:inline-block;margin-top:14px;color:#12283f;font-weight:800;font-size:19px;text-decoration:none;border-bottom:3px solid #12283f;padding-bottom:3px}
+@media(max-width:560px){.hero{padding:56px 18px 68px}.hero-btns{margin-top:38px}.hero .lead br{display:none}}
+.cta-card{background:linear-gradient(135deg,#dcebfb,#fff3cf);border:1px solid var(--line);border-radius:24px;padding:26px;margin:26px 0 16px}
+.cta-label{font-weight:700;color:var(--navy2);margin:0}
+.cta-card h2{margin:.3em 0}
+.cert-banner{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:18px;padding:18px 22px;margin:18px 0}
+.cert-banner span{display:block;color:#dbe7f3;font-size:14px}
+.btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:800;border-radius:999px;padding:13px 22px;font-size:16px}
+.btn.small{padding:9px 16px;font-size:14px}
+.btn.kakao{background:var(--kakao);color:#191919}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+
+.grid2,.grid3,.grid4{display:grid;gap:16px;margin:18px 0}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.grid4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card ul{padding-left:18px}
+.cashflow-img{width:100%;max-height:420px;object-fit:cover;border-radius:24px;border:1px solid var(--line);background:#fff}
+.steps{list-style:none;padding:0;display:grid;gap:12px}
+.steps li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:2px}
+.steps strong{color:var(--navy)}
+.info-table{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.info-table div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.info-table dt{font-weight:800;color:var(--muted);font-size:13px}
+.info-table dd{margin:2px 0 0;font-weight:700;color:var(--navy)}
+.summary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}
+.gallery figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gallery img,.gallery video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f3ead2}
+.gallery figcaption{padding:10px 12px;font-size:14px}
+.gallery-empty{display:flex;align-items:center;min-height:180px}
+
+.month{border:1px solid var(--line);border-radius:16px;background:#fff;margin:10px 0;overflow:hidden}
+.month>summary{cursor:pointer;font-weight:800;color:var(--navy);padding:15px 18px;background:#fff8e6}
+.month ul{list-style:none;margin:0;padding:6px 18px 14px}
+.month li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #f0e6cf}
+.month .date{font-weight:800;color:var(--navy2);min-width:52px}
+.month .place{font-weight:700}
+.month .region{color:var(--muted);font-size:14px}
+.teacher-btn{margin-left:auto;background:#eaf0f7;border:0;border-radius:999px;padding:5px 12px;font-weight:700;color:var(--navy);cursor:pointer}
+.teachers{width:100%;color:var(--muted);font-size:14px}
+
+details.faq{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.faq summary{cursor:pointer;font-weight:800;color:var(--navy)}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:14px;margin:18px 0;max-width:720px}
+.form-card label{display:grid;gap:6px;font-weight:700;color:var(--navy)}
+#applicationForm{display:grid;gap:14px}
+.application-card{margin:12px 0}
+.application-card .status{font-weight:800;color:var(--navy2)}
+input,select,textarea{font:inherit;padding:11px 13px;border:1px solid #d8cba6;border-radius:12px;background:#fffdf6;color:var(--ink);width:100%}
+code{background:#f3ead2;padding:1px 6px;border-radius:6px}
+
+.instructor-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.instructor-nav{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
+.instructor-nav button{flex:none;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:800;border-radius:999px;padding:10px 18px;cursor:pointer;font:inherit}
+.instructor-nav button.active{background:var(--navy);color:#fff}
+.video-box{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.video-box iframe{width:100%;height:100%;border:0}
+.ip-preview{max-width:240px;border-radius:16px;border:1px solid var(--line)}
+.emoticon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:16px 0}
+.emoticon-card{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;cursor:pointer;text-align:center}
+.emoticon-card.selected{border-color:var(--yellow);box-shadow:0 0 0 3px #fbe9a7}
+.emoticon-card canvas{width:100%;aspect-ratio:1;display:block}
+.emoticon-card span{font-weight:700;font-size:14px;color:var(--navy)}
+.mockup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.mockup .stage{min-height:150px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#f7efdb;padding:14px}
+.mockup img{max-width:130px;max-height:130px}
+.site-footer{margin-top:40px;background:var(--navy);color:#dbe7f3;padding:30px 0}
+.site-footer a{color:var(--yellow);font-weight:700}
+@media(max-width:560px){.section{padding:30px 16px}.wrap{padding:0 16px}.cert-strip-inner{padding-left:16px;padding-right:16px}}
+
+/* 간격·모바일 줄바꿈 다듬기 (2026-12-15)
+   한국어 단어가 중간에서 끊기지 않게 하고, 제목·본문·카드·버튼 간격을 일정하게 맞춥니다. */
+html{-webkit-text-size-adjust:100%}
+body{word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden}
+img,video,iframe{max-width:100%}
+h1,h2,h3{text-wrap:balance;word-break:keep-all}
+p,li,dd,figcaption,summary{text-wrap:pretty;word-break:keep-all}
+p{margin:0 0 16px}
+.keep{white-space:nowrap}
+.section{padding:56px 20px}
+.page>.section+.section{padding-top:14px}
+.section>h1{margin:0 0 18px}
+.section>h2{margin:38px 0 14px}
+.section>h2:first-child,.section>.eyebrow+h1,.section>.eyebrow+h2{margin-top:0}
+.section>h3{margin:30px 0 10px}
+.eyebrow{margin:0 0 16px;line-height:1.45}
+.lead{line-height:1.75}
+.note{line-height:1.6}
+.card{padding:22px}
+.card h2,.card h3{margin:0 0 9px;line-height:1.4}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card ul{margin:0;padding-left:19px}
+.card li{margin:5px 0}
+.grid2,.grid3,.grid4{gap:16px;margin:22px 0 6px}
+.btn{line-height:1.35;text-align:center;white-space:nowrap}
+.btn-row{gap:10px;margin:18px 0 2px}
+.cashflow-img{height:auto;margin:4px 0 22px}
+.steps{gap:12px;margin:22px 0}
+.steps li{line-height:1.6}
+.info-table{margin:22px 0}
+.summary{margin:18px 0;line-height:1.65}
+.gallery{margin:18px 0 8px}
+.gallery figcaption{line-height:1.55}
+.month{margin:12px 0}
+.month>summary{line-height:1.5}
+details.faq{margin:12px 0}
+details.faq summary{line-height:1.55}
+details.faq p{margin:12px 0 2px}
+.form-card{gap:16px;margin:22px 0;padding:24px}
+.form-card h2{margin:0}
+.form-card p{margin-bottom:0}
+.instructor-head p{margin:0}
+.instructor-nav{margin:4px 0 8px;padding:4px 0 14px}
+.tab-panel>h2{margin:8px 0 14px}
+.site-footer{margin-top:56px;padding:34px 0}
+.site-footer p{margin:0 0 7px;line-height:1.65}
+.site-footer p:last-child{margin-bottom:0}
+
+/* 히어로: 화면 폭에 맞춰 제목이 두 줄로 자연스럽게 나뉘게 */
+.hero{padding:76px 20px 84px}
+.hero-eyebrow{margin-bottom:20px}
+.hero h1{font-size:clamp(34px,7vw,64px);line-height:1.24;margin-bottom:26px}
+.hero .lead{font-size:clamp(17px,2.6vw,20px);line-height:1.82;max-width:700px}
+.hero-btns{gap:14px;margin-top:42px}
+.hero-btns .btn{width:min(360px,100%);min-width:0}
+.cert-strip-inner{padding-top:26px;padding-bottom:26px}
+.cert-strip p{line-height:1.6}
+.cert-strip-link{margin-top:12px;line-height:1.45}
+.cta-card{padding:28px;margin:30px 0 6px}
+.cta-label{margin:0 0 8px;line-height:1.55}
+.cta-card h2{margin:0 0 12px;line-height:1.42}
+.cta-card p{margin-bottom:0}
+
+@media(max-width:560px){
+  body{line-height:1.68}
+  .wrap{padding-left:18px;padding-right:18px}
+  .section{padding:42px 18px}
+  .page>.section+.section{padding-top:10px}
+  .section>h1{font-size:clamp(28px,7.6vw,34px);line-height:1.32;margin-bottom:16px}
+  .section>h2{font-size:clamp(21px,5.8vw,26px);line-height:1.42;margin:32px 0 12px}
+  .section>h3{margin-top:26px}
+  .eyebrow{font-size:14px;padding:5px 12px;margin-bottom:14px}
+  .lead{font-size:17px}
+  .header-inner{padding:13px 16px;gap:9px}
+  .brand{gap:10px}
+  .brand img{width:84px;height:34px}
+  .brand-name{font-size:15.5px;padding-left:10px}
+  .menu-btn{width:42px;height:42px;padding:7px}
+  .menu-btn span{width:27px}
+  .main-nav{padding:4px 14px 16px}
+  .main-nav a{padding:12px 13px;line-height:1.45}
+  .hero{padding:58px 20px 66px}
+  .hero-eyebrow{font-size:15.5px;line-height:1.55;margin-bottom:18px}
+  .hero h1{font-size:clamp(32px,9.4vw,40px);line-height:1.28;margin-bottom:22px}
+  .hero .lead{font-size:16.5px;line-height:1.82;max-width:330px}
+  .hero-btns{gap:13px;margin-top:36px}
+  .hero-btns .btn{padding:16px 20px;font-size:18px;border-radius:16px}
+  .cert-strip-inner{padding:24px 18px}
+  .cert-strip p{font-size:17px;line-height:1.62}
+  .cert-strip-link{font-size:18px;margin-top:11px}
+  .cta-card{padding:24px 20px;margin-top:24px;border-radius:20px}
+  .cta-card h2{font-size:23px}
+  .btn-row{flex-direction:column;align-items:stretch}
+  .btn-row .btn{width:100%;padding:14px 16px}
+  .cert-banner{flex-direction:column;align-items:stretch;padding:20px;gap:16px}
+  .cert-banner .btn{width:100%}
+  .grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+  .card{padding:20px}
+  .info-table{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .info-table div{padding:13px}
+  .info-table dd{line-height:1.5}
+  .gallery{grid-template-columns:minmax(0,1fr);gap:14px}
+  .month>summary{padding:14px 16px}
+  .month ul{padding:4px 16px 12px}
+  .month li{gap:6px 8px;padding:9px 0;line-height:1.55}
+  .teacher-btn{margin-left:0;padding:5px 11px;white-space:nowrap}
+  details.faq{padding:14px 16px}
+  .form-card{padding:20px;gap:15px;border-radius:18px}
+  input,select,textarea{font-size:16px;padding:12px 13px}
+  .instructor-head{align-items:flex-start}
+  .instructor-nav button{padding:9px 15px;white-space:nowrap}
+  .emoticon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .site-footer{margin-top:44px;padding:30px 0}
+}
+@media(max-width:380px){
+  .brand img{width:76px}
+  .brand-name{font-size:14.5px}
+  .hero h1{font-size:32px}
+  .hero .lead{font-size:16px}
+  .info-table{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 캡처 수정: 메뉴 숨김·햄버거·제목 한 줄·버튼 너비·배너 여백 */
+[hidden]{display:none!important}
+.main-nav{display:none}
+.main-nav:not([hidden]){display:flex}
+.menu-btn{flex:0 0 auto;width:46px;height:46px;padding:10px 8px;gap:6px}
+.menu-btn span{flex:0 0 auto;width:28px;height:3px;min-height:3px}
+.hero h1 .hero-line{white-space:nowrap}
+.hero-btns .btn{width:min(320px,78vw);min-width:min(240px,78vw);max-width:320px}
+.cert-strip-inner{padding-left:24px;padding-right:24px}
+@media(max-width:560px){
+  .hero{padding-left:16px;padding-right:16px}
+  .hero h1{font-size:clamp(27px,8.1vw,36px);letter-spacing:-.03em}
+  .hero-btns .btn{width:min(320px,78vw)}
+  .cert-strip-inner{padding:24px 22px}
+  .menu-btn{width:44px;height:44px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:clamp(25px,8.1vw,32px)}
+}
+
+/* 자격증 배너 의도한 두 줄 */
+.cert-strip-text{text-align:center}
+.cert-strip-line{display:block;white-space:nowrap}
+.cert-strip-text strong{font-size:clamp(19px,5.4vw,24px);line-height:1.45}
+.cert-strip-text span{font-size:clamp(15px,4.35vw,20px);line-height:1.55;margin-top:2px}
+@media(max-width:380px){
+  .cert-strip-inner{padding-left:14px;padding-right:14px}
+  .cert-strip-text strong{font-size:clamp(17px,5.2vw,20px)}
+  .cert-strip-text span{font-size:clamp(13.5px,4.15vw,16px);letter-spacing:-.02em}
+}
+
+/* 문구 다듬기: 의도한 제목 줄 나눔과 모바일 간격 */
+.title-line{display:block}
+.cta-card h2 .title-line{white-space:nowrap}
+.section>h1 .title-line{white-space:nowrap}
+.cta-label{font-size:15px}
+.cta-card>p:not(.cta-label){line-height:1.72;max-width:640px}
+.card li strong{display:inline-block;margin-right:6px;color:var(--navy)}
+.cert-banner strong{display:block;font-size:19px;line-height:1.45;margin-bottom:4px}
+.cert-banner span{line-height:1.55}
+.summary strong{white-space:nowrap}
+@media(max-width:560px){
+  .cta-card h2{font-size:clamp(21px,6.2vw,24px);line-height:1.45;letter-spacing:-.02em}
+  .cta-label{font-size:14.5px}
+  .section>h1{letter-spacing:-.02em}
+  .summary{padding:15px 16px}
+  .summary strong{display:block;margin-bottom:3px;white-space:normal}
+  .card li{line-height:1.68}
+  .cert-banner strong{font-size:18px}
+}
+@media(max-width:380px){
+  .cta-card h2{font-size:20.5px}
+  .section>h1{font-size:27px}
+}
+
+/* 교육 현장 공개 갤러리 카드 */
+.field-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 10px}
+@media(min-width:760px){.field-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.field-card{position:relative;margin:0;border-radius:18px;overflow:hidden;aspect-ratio:1/1;background:var(--navy);box-shadow:0 6px 18px rgba(18,40,63,.14)}
+.field-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.field-card:nth-child(odd) img{object-position:center 35%}
+.field-card:nth-child(even) img{object-position:center 65%}
+.field-card figcaption{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:18px 12px 34px;word-break:keep-all}
+.field-card.tint-a figcaption{background:linear-gradient(rgba(10,24,40,.58),rgba(10,24,40,.66))}
+.field-card.tint-b figcaption{background:linear-gradient(rgba(46,32,8,.52),rgba(18,40,63,.68))}
+.field-card.tint-c figcaption{background:linear-gradient(rgba(12,44,52,.54),rgba(10,24,40,.66))}
+.field-card.tint-d figcaption{background:linear-gradient(rgba(52,24,44,.5),rgba(18,40,63,.68))}
+.field-card strong{font-size:clamp(19px,5.6vw,28px);line-height:1.35;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.field-card strong span{display:block;white-space:nowrap}
+.field-card i{display:block;width:72%;height:3px;background:#fff;border-radius:2px;margin:14px 0 12px}
+.field-target{font-size:clamp(13px,3.8vw,17px);font-weight:800;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.field-card small{position:absolute;left:0;right:0;bottom:14px;font-size:clamp(11px,3.2vw,13px);font-weight:700;opacity:.95}
+
+.note.error{color:#b42318;font-weight:700}
+#applicationSubmitBtn{width:100%;padding:15px 22px}
