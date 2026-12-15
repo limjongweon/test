@@ -345,3 +345,12 @@ video{max-width:100%}
 .field-cards:empty{display:none}
 .field-card .gal-del{position:absolute;top:8px;right:8px;z-index:2;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.92);color:var(--navy)}
 .gallery figcaption .btn{margin-top:8px}
+
+/* PC(900px 이상): 메뉴를 로고 옆에 펼쳐서 보여주고 더보기(햄버거) 버튼은 숨김. 모바일은 기존 더보기 메뉴 */
+@media(min-width:900px){
+  .site-header{display:flex;align-items:center;gap:16px;padding:0 max(20px,calc((100% - 1040px)/2))}
+  .site-header .header-inner{flex:1 1 auto;max-width:none;margin:0;padding:12px 0;min-width:0}
+  .site-header .menu-btn{display:none}
+  .site-header .main-nav,.site-header .main-nav[hidden]{display:flex!important;flex:0 0 auto;flex-direction:row;align-items:center;gap:2px;max-width:none;margin:0;padding:0}
+  .site-header .main-nav a{font-size:16px;padding:9px 13px;white-space:nowrap}
+}

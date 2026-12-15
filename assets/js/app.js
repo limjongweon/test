@@ -19,13 +19,17 @@ addEventListener("hashchange",showPage);
 function bindMenu(){
   const btn=$("#menuBtn"), nav=$("#mainNav");
   if(!btn||!nav) return;
+  const desktop=matchMedia("(min-width:900px)");
   const setOpen=open=>{
     nav.hidden=!open;
     btn.setAttribute("aria-expanded",String(open));
     btn.setAttribute("aria-label",open?"메뉴 닫기":"메뉴 열기");
   };
+  // PC는 메뉴를 항상 펼쳐서 보여주고, 모바일은 더보기 버튼으로 열고 닫습니다.
+  const sync=()=>{ if(desktop.matches){ nav.hidden=false; btn.setAttribute("aria-expanded","false"); } else setOpen(false); };
+  desktop.addEventListener("change",sync); sync();
   btn.addEventListener("click",()=>setOpen(nav.hidden));
-  nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setOpen(false)));
+  nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{ if(!desktop.matches) setOpen(false); }));
 }
 
 /* ---------- 교육 현장 월별 기록 (기존 홈페이지 내용) ---------- */
@@ -122,22 +126,28 @@ function renderFaq(){
 }
 
 /* ---------- Supabase (설정했을 때만 로드) ---------- */
-let supabaseClient=null;
+let supabaseClient=null, supabasePromise=null;
 function supabaseConfigured(){return Boolean(config.supabaseUrl&&config.supabaseAnonKey);}
-async function getSupabase(){
-  if(supabaseClient) return supabaseClient;
-  if(!supabaseConfigured()) return null;
-  if(!window.supabase){
-    await new Promise((resolve,reject)=>{
-      const s=document.createElement("script");
-      s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
-      s.integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
-      s.crossOrigin="anonymous";
-      s.onload=resolve; s.onerror=reject; document.head.appendChild(s);
-    });
+// 여러 곳에서 동시에 불러도 스크립트와 클라이언트를 한 번만 만듭니다.
+function getSupabase(){
+  if(supabaseClient) return Promise.resolve(supabaseClient);
+  if(!supabaseConfigured()) return Promise.resolve(null);
+  if(!supabasePromise){
+    supabasePromise=(async()=>{
+      if(!window.supabase){
+        await new Promise((resolve,reject)=>{
+          const s=document.createElement("script");
+          s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+          s.integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
+          s.crossOrigin="anonymous";
+          s.onload=resolve; s.onerror=reject; document.head.appendChild(s);
+        });
+      }
+      supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
+      return supabaseClient;
+    })().catch(err=>{supabasePromise=null;throw err;});
   }
-  supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
-  return supabaseClient;
+  return supabasePromise;
 }
 
 /* ---------- 문의 ---------- */
