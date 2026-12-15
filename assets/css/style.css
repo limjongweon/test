@@ -354,3 +354,7 @@ video{max-width:100%}
   .site-header .main-nav,.site-header .main-nav[hidden]{display:flex!important;flex:0 0 auto;flex-direction:row;align-items:center;gap:2px;max-width:none;margin:0;padding:0}
   .site-header .main-nav a{font-size:16px;padding:9px 13px;white-space:nowrap}
 }
+
+/* 캐시플로우 키즈 구매 버튼 */
+.buy-row{margin:6px 0 22px}
+.buy-row .btn{display:inline-flex;align-items:center;gap:6px}
