@@ -334,3 +334,9 @@ video{max-width:100%}
 
 #ipStatus.error{color:#b42318;font-weight:800}
 #ipStatus.success{color:#137333;font-weight:800}
+
+/* 스팸 방지용 숨은 칸, 개인정보 동의 체크 */
+.hp-field{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-card label.consent{display:flex;align-items:center;gap:8px;font-weight:500}
+.form-card label.consent input{width:auto;margin:0}
+.site-footer .biz{font-size:14px;opacity:.85}

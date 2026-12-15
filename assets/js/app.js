@@ -106,7 +106,7 @@ function renderRecords(){
 const FAQ=[
 ["정식 등록된 교육기관인가요?","네, 한국경제금융교육원은 2021년에 설립된 사업자 등록 교육기관입니다. 경제교육과 강사 양성, 보드게임 기반 교육 콘텐츠 개발, 온라인 교육 서비스를 제공하는 교육 전문 기관입니다."],
 ["민간자격이면 국가 공인 자격과 다른가요?","민간자격은 국가가 직접 인정하는 자격과는 다릅니다. 다만 한국직업능력연구원에 등록된 민간자격은 법적 근거를 갖추고 있으며, 교육 현장에서 전문성을 보여 주는 자료로 활용할 수 있습니다. 한국경제금융교육원의 경제교육지도사는 민간자격 등록을 마쳤습니다(등록번호 2026-002819)."],
-["지금 바로 자격을 취득할 수 있나요?","1기 2급 과정은 진행을 마쳤고, 2기는 2027년 1월에 진행할 예정입니다. 자세한 일정은 별도로 안내해 드립니다. 관심 등록을 해 주시면 우선 안내받으실 수 있습니다."],
+["지금 바로 자격을 취득할 수 있나요?","1기 2급 과정은 진행을 마쳤고, 2기는 2027년 1월에 진행할 예정입니다. 자세한 일정은 별도로 안내해 드립니다. 카카오톡 채널로 문의해 주시면 우선 안내받으실 수 있습니다."],
 ["경제교육지도사가 되면 어디서 활동할 수 있나요?","유아 교육기관과 초·중·고등학교, 평생교육원, 지역 문화센터, 기업 교육 프로그램 등 다양한 현장에서 경제교육 강사로 활동할 수 있습니다. 다만 자격 취득 자체가 채용을 보장하지는 않으며, 실제 채용은 개인의 역량과 기관의 방침에 따라 달라질 수 있습니다."],
 ["경제나 교육 전공이 아니어도 가능한가요?","전공과 관계없이 경제교육에 관심과 학습 의지가 있다면 누구나 도전할 수 있도록 과정을 설계하고 있습니다. 다만 교육 현장 경험과 기초 경제 이해도에 따라 학습 난이도는 달라질 수 있습니다."],
 ["2급과 1급 중 어떤 것부터 취득해야 하나요?","원칙적으로 2급부터 시작하시기를 권장합니다. 1급은 2급 취득자나 이에 준하는 교육 경력이 있는 분을 대상으로 하며, 교육 설계와 컨설팅 역량을 더 깊이 다룹니다. 1급 과정은 2급 과정을 이수한 분을 대상으로 개설할 예정입니다."],
@@ -130,7 +130,9 @@ async function getSupabase(){
   if(!window.supabase){
     await new Promise((resolve,reject)=>{
       const s=document.createElement("script");
-      s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+      s.integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
+      s.crossOrigin="anonymous";
       s.onload=resolve; s.onerror=reject; document.head.appendChild(s);
     });
   }
@@ -142,6 +144,7 @@ async function getSupabase(){
 async function submitInquiry(e){
   e.preventDefault();
   const status=$("#inquiryStatus"), data=Object.fromEntries(new FormData(e.target).entries());
+  if(data.website) return; // 스팸 봇이 숨은 칸을 채운 경우 무시
   const sb=await getSupabase().catch(()=>null);
   if(sb){
     const {error}=await sb.from("inquiries").insert({
