@@ -418,7 +418,7 @@ async function logout(){
   $("#applicationPanel").hidden=true;
   $("#loginPanel").hidden=false;
   ["#vodList","#inquiryList","#instructorGallery","#applicationList"].forEach(id=>{const el=$(id); if(el) el.innerHTML="";});
-  $("#profileForm")?.reset();
+  $("#profileForm")?.reset(); clearCrop();
   const pv=$("#profPhotoPreview"); if(pv) pv.hidden=true;
   loadPublicGallery(); loadTeam();
 }
@@ -677,6 +677,73 @@ async function resizeSquare(file,size){
   }finally{URL.revokeObjectURL(url);}
 }
 
+/* 사진 고르면 바로 미리보기, 끌어서 위치·확대 조절 후 저장 */
+const CROP=280;
+let crop=null; // {img, zoom, ox, oy}
+function cropGeom(){
+  const {img,zoom}=crop;
+  const s=Math.max(CROP/img.naturalWidth,CROP/img.naturalHeight)*zoom;
+  const w=img.naturalWidth*s, h=img.naturalHeight*s;
+  crop.ox=Math.min(0,Math.max(CROP-w,crop.ox));
+  crop.oy=Math.min(0,Math.max(CROP-h,crop.oy));
+  return {s,w,h};
+}
+function drawCrop(){
+  const c=$("#cropCanvas"); if(!c||!crop) return;
+  const {w,h}=cropGeom(), g=c.getContext("2d");
+  g.clearRect(0,0,CROP,CROP);
+  g.drawImage(crop.img,crop.ox,crop.oy,w,h);
+  g.fillStyle="rgba(10,42,71,.55)";
+  g.beginPath(); g.rect(0,0,CROP,CROP); g.arc(CROP/2,CROP/2,CROP/2-6,0,Math.PI*2,true); g.fill("evenodd");
+  g.strokeStyle="#fff"; g.lineWidth=2;
+  g.beginPath(); g.arc(CROP/2,CROP/2,CROP/2-6,0,Math.PI*2); g.stroke();
+}
+async function cropToBlob(size){
+  const {w,h}=cropGeom(), k=size/CROP;
+  const c=document.createElement("canvas"); c.width=c.height=size;
+  c.getContext("2d").drawImage(crop.img,crop.ox*k,crop.oy*k,w*k,h*k);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("toBlob")),"image/jpeg",0.85));
+}
+function clearCrop(){
+  crop=null;
+  const box=$("#cropBox"); if(box) box.hidden=true;
+  const z=$("#cropZoom"); if(z) z.value="1";
+}
+function bindCrop(){
+  const input=$("#profPhoto"), c=$("#cropCanvas"), z=$("#cropZoom"); if(!input||!c||!z) return;
+  input.addEventListener("change",async()=>{
+    const f=input.files[0]; clearCrop();
+    if(!f) return;
+    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){
+      input.value=""; $("#profileStatus").textContent="사진은 JPG, PNG, WEBP 파일만 올릴 수 있습니다."; return;
+    }
+    const url=URL.createObjectURL(f);
+    try{
+      const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+      crop={img,zoom:1,ox:0,oy:0};
+      const {w,h}=cropGeom(); crop.ox=(CROP-w)/2; crop.oy=(CROP-h)/2;
+      $("#cropBox").hidden=false; $("#profileStatus").textContent=""; drawCrop();
+    }catch{
+      input.value=""; $("#profileStatus").textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";
+    }finally{URL.revokeObjectURL(url);}
+  });
+  z.addEventListener("input",()=>{
+    if(!crop) return;
+    // 화면 가운데에 보이던 지점이 확대 후에도 가운데에 남도록 맞춥니다.
+    const old=cropGeom().s, cx=(CROP/2-crop.ox)/old, cy=(CROP/2-crop.oy)/old;
+    crop.zoom=Number(z.value);
+    const s=cropGeom().s; crop.ox=CROP/2-cx*s; crop.oy=CROP/2-cy*s; drawCrop();
+  });
+  let drag=null;
+  c.addEventListener("pointerdown",e=>{ if(!crop) return; c.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,ox:crop.ox,oy:crop.oy}; });
+  c.addEventListener("pointermove",e=>{
+    if(!drag||!crop) return;
+    const k=CROP/c.getBoundingClientRect().width;
+    crop.ox=drag.ox+(e.clientX-drag.x)*k; crop.oy=drag.oy+(e.clientY-drag.y)*k; drawCrop();
+  });
+  ["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,()=>{drag=null;}));
+}
+
 async function saveProfile(e){
   e.preventDefault();
   if(!currentUser) return;
@@ -690,7 +757,7 @@ async function saveProfile(e){
   if(file){
     if(!/^image\/(jpeg|png|webp)$/.test(file.type)){btn.disabled=false;status.textContent="사진은 JPG, PNG, WEBP 파일만 올릴 수 있습니다.";return;}
     let blob;
-    try{blob=await resizeSquare(file,480);}catch{btn.disabled=false;status.textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";return;}
+    try{blob=crop?await cropToBlob(480):await resizeSquare(file,480);}catch{btn.disabled=false;status.textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";return;}
     newPath=`${currentUser.id}/${Date.now()}.jpg`;
     const up=await sb.storage.from(PROFILE_BUCKET).upload(newPath,blob,{contentType:"image/jpeg"});
     if(up.error){btn.disabled=false;status.textContent="사진 업로드에 실패했습니다. 승인된 강사로 로그인했는지 확인해 주세요.";return;}
@@ -709,7 +776,7 @@ async function saveProfile(e){
     return;
   }
   if(oldPath) sb.storage.from(PROFILE_BUCKET).remove([oldPath]).catch(()=>{});
-  $("#profPhoto").value="";
+  $("#profPhoto").value=""; clearCrop();
   status.textContent=row.published?"저장했습니다. 홈페이지 강사 소개에 공개 중입니다.":"저장했습니다. 공개에 동의하기 전까지는 홈페이지에 나타나지 않습니다.";
   await loadMyProfile(); loadTeam();
 }
@@ -731,6 +798,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#logoutBtn")?.addEventListener("click",logout);
   $("#editForm")?.addEventListener("submit",saveEdit);
   $("#profileForm")?.addEventListener("submit",saveProfile);
+  bindCrop();
   loadTeam();
   $("#editCancel")?.addEventListener("click",()=>$("#editDialog").close());
   $("#applicationLogoutBtn")?.addEventListener("click",logout);

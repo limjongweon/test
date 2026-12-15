@@ -380,3 +380,11 @@ video{max-width:100%}
 .team-card .team-career{white-space:pre-line;text-align:left;font-size:14px;margin:6px 0 0;color:var(--ink)}
 .team-card.is-hidden{opacity:.55;outline:2px dashed #b9852a}
 .prof-preview{width:120px;height:120px;border-radius:50%;object-fit:cover}
+
+/* 프로필 사진 자르기 */
+.crop-box{display:grid;gap:10px;justify-items:center}
+.crop-box[hidden]{display:none}
+.crop-box canvas{width:min(280px,100%);height:auto;border-radius:16px;touch-action:none;cursor:grab;background:#e9e2cc}
+.crop-box canvas:active{cursor:grabbing}
+.form-card .crop-zoom{display:flex;align-items:center;gap:10px;width:min(280px,100%)}
+.crop-zoom input{padding:0}

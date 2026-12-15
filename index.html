@@ -24,7 +24,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612152112">
+<link rel="stylesheet" href="assets/css/style.css?v=202612152118">
 </head>
 <body>
 <header class="site-header">
@@ -317,6 +317,11 @@
         <form id="profileForm" class="form-card">
           <img id="profPhotoPreview" class="prof-preview" alt="현재 프로필 사진" width="120" height="120" hidden>
           <label>프로필 사진 (선택) <input type="file" id="profPhoto" accept="image/jpeg,image/png,image/webp"></label>
+          <div class="crop-box" id="cropBox" hidden>
+            <canvas id="cropCanvas" width="280" height="280" aria-label="사진 자르기 미리보기"></canvas>
+            <label class="crop-zoom">확대 <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1"></label>
+            <p class="note">사진을 손가락이나 마우스로 끌어서 위치를 맞추세요. 동그라미 안쪽이 홈페이지에 나옵니다.</p>
+          </div>
           <label>이름 <input id="profName" required maxlength="40"></label>
           <label>한 줄 소개 <input id="profHeadline" maxlength="80" placeholder="예: 어린이 경제교육을 놀이로 풀어가는 강사"></label>
           <label>자격·경력 <textarea id="profCareer" rows="6" maxlength="800" placeholder="예: 경제교육지도사 2급&#10;지역아동센터·도서관 강의 다수"></textarea></label>
@@ -369,7 +374,7 @@
   </div>
 </footer>
 
-<script src="config.js?v=202612152112" onerror="window.__KEFA_CONFIG_MISSING=true"></script>
-<script src="assets/js/app.js?v=202612152112"></script>
+<script src="config.js?v=202612152118" onerror="window.__KEFA_CONFIG_MISSING=true"></script>
+<script src="assets/js/app.js?v=202612152118"></script>
 </body>
 </html>
