@@ -358,3 +358,7 @@ video{max-width:100%}
 /* 캐시플로우 키즈 구매 버튼 */
 .buy-row{margin:6px 0 22px}
 .buy-row .btn{display:inline-flex;align-items:center;gap:6px}
+
+/* 교육 방식: 두 보드게임 소개 카드 */
+.game-card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:14px;border:1px solid var(--line)}
+.game-card .buy-row{margin:14px 0 0}
