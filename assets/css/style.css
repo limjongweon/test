@@ -368,3 +368,15 @@ video{max-width:100%}
 .edit-dialog::backdrop{background:rgba(10,42,71,.55)}
 .edit-dialog .form-card{margin:0;border:0;box-shadow:none}
 .field-card .gal-edit{position:absolute;top:8px;left:8px;z-index:2;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.92);color:var(--navy)}
+
+/* 강사 소개 */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin:22px 0}
+.team-grid:empty{display:none}
+.team-card{display:grid;gap:8px;align-content:start;text-align:center}
+.team-card img,.team-card .team-ph{width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 4px;background:var(--cream,#fff8e1)}
+.team-card .team-ph{display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--navy);background:#f3e6b8}
+.team-card h3{margin:0}
+.team-card .team-head{color:var(--navy);font-weight:700;margin:0}
+.team-card .team-career{white-space:pre-line;text-align:left;font-size:14px;margin:6px 0 0;color:var(--ink)}
+.team-card.is-hidden{opacity:.55;outline:2px dashed #b9852a}
+.prof-preview{width:120px;height:120px;border-radius:50%;object-fit:cover}

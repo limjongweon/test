@@ -24,7 +24,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612151614">
+<link rel="stylesheet" href="assets/css/style.css?v=202612151624">
 </head>
 <body>
 <header class="site-header">
@@ -39,6 +39,7 @@
     <a href="#home" data-nav="home">홈</a>
     <a href="#method" data-nav="method">교육 방식</a>
     <a href="#field" data-nav="field">교육 현장</a>
+    <a href="#team" data-nav="team">강사 소개</a>
     <a href="#cert" data-nav="cert">자격증</a>
     <a href="#faq" data-nav="faq">FAQ·문의</a>
     <a href="#instructor" data-nav="instructor" class="nav-instructor">🔒 강사전용</a>
@@ -159,6 +160,17 @@
   </div>
 </section>
 
+<!-- 강사 소개 -->
+<section class="page" data-page="team" hidden>
+  <div class="wrap section">
+    <p class="eyebrow">강사 소개</p>
+    <h1><span class="title-line">현장에서 만나는</span><span class="title-line">우리 강사진</span></h1>
+    <p>수업을 이끄는 강사님들을 소개합니다. 이곳의 사진과 소개는 강사 본인이 직접 올리고, 공개에 동의한 분만 표시됩니다.</p>
+    <div class="team-grid" id="teamList"></div>
+    <p class="note" id="teamEmpty">강사 소개는 강사님들이 프로필을 올리는 대로 이곳에 나타납니다.</p>
+  </div>
+</section>
+
 <!-- 자격증 -->
 <section class="page" data-page="cert" hidden>
   <div class="wrap section">
@@ -266,6 +278,7 @@
         <button data-tab="notices" class="active">공지사항</button>
         <button data-tab="applications" id="applicationsTabBtn" hidden>승인 신청</button>
         <button data-tab="share">강의 현장 공유</button>
+        <button data-tab="profile">내 프로필</button>
         <button data-tab="inquiries">문의 내역</button>
         <button data-tab="vod">VOD</button>
       </nav>
@@ -296,6 +309,22 @@
           <p class="note" id="photoStatus" role="status"></p>
         </form>
         <div class="gallery" id="instructorGallery"></div>
+      </div>
+
+      <div class="tab-panel" data-panel="profile" hidden>
+        <h2>내 프로필</h2>
+        <p>여기에 입력한 내용은 아래 동의란을 체크하면 홈페이지 <a href="#team">강사 소개</a> 페이지에 표시됩니다. 언제든 고치거나 공개를 끌 수 있습니다.</p>
+        <form id="profileForm" class="form-card">
+          <img id="profPhotoPreview" class="prof-preview" alt="현재 프로필 사진" width="120" height="120" hidden>
+          <label>프로필 사진 (선택) <input type="file" id="profPhoto" accept="image/jpeg,image/png,image/webp"></label>
+          <label>이름 <input id="profName" required maxlength="40"></label>
+          <label>한 줄 소개 <input id="profHeadline" maxlength="80" placeholder="예: 어린이 경제교육을 놀이로 풀어가는 강사"></label>
+          <label>자격·경력 <textarea id="profCareer" rows="6" maxlength="800" placeholder="예: 경제교육지도사 2급&#10;지역아동센터·도서관 강의 다수"></textarea></label>
+          <label class="consent"><input type="checkbox" id="profPublish"> 위 정보(이름, 사진, 한 줄 소개, 자격·경력)를 홈페이지 강사 소개에 공개하는 것에 동의합니다.</label>
+          <p class="note">사진은 정사각형으로 잘려 작게 줄여서 저장됩니다. 공개를 끄면 홈페이지에서 바로 내려갑니다.</p>
+          <button class="btn primary" id="profileSave" type="submit">저장</button>
+          <p class="note" id="profileStatus" role="status"></p>
+        </form>
       </div>
 
       <div class="tab-panel" data-panel="inquiries" hidden>
@@ -340,7 +369,7 @@
   </div>
 </footer>
 
-<script src="config.js?v=202612151614" onerror="window.__KEFA_CONFIG_MISSING=true"></script>
-<script src="assets/js/app.js?v=202612151614"></script>
+<script src="config.js?v=202612151624" onerror="window.__KEFA_CONFIG_MISSING=true"></script>
+<script src="assets/js/app.js?v=202612151624"></script>
 </body>
 </html>

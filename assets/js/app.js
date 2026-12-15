@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const config=window.KEFA_CONFIG||{};
 
 /* ---------- 페이지 전환 ---------- */
-const PAGES=["home","method","field","cert","faq","instructor"];
+const PAGES=["home","method","field","team","cert","faq","instructor"];
 function showPage(){
   let page=(location.hash||"#home").slice(1);
   // 구글 로그인 후 토큰 해시가 붙어 돌아온 경우 강사전용 화면으로 취급
@@ -233,7 +233,7 @@ async function checkInstructorAccess(){
   if(!adminRes.error&&adminRes.data){
     currentIsAdmin=true;
     enterInstructor(`${adminRes.data.name||email} 관리자님`,true);
-    loadNotices(); loadInquiries(); loadPhotos(); loadVods(); loadApplications(); loadPublicGallery();
+    loadNotices(); loadInquiries(); loadPhotos(); loadVods(); loadApplications(); loadPublicGallery(); loadMyProfile(); loadTeam();
     return;
   }
   currentIsAdmin=false;
@@ -249,7 +249,7 @@ async function checkInstructorAccess(){
   currentApplication=appRes.data||null;
   if(currentApplication&&currentApplication.status==="approved"){
     enterInstructor(`${currentApplication.name||email} 강사님`,false);
-    loadNotices(); loadInquiries(); loadPhotos(); loadVods();
+    loadNotices(); loadInquiries(); loadPhotos(); loadVods(); loadMyProfile();
     return;
   }
   // 미신청/대기 중/거절: 강사 화면 대신 승인 신청 화면
@@ -413,12 +413,14 @@ function enterInstructor(who,isAdmin=false){
 async function logout(){
   const sb=await getSupabase().catch(()=>null);
   if(sb) await sb.auth.signOut();
-  currentUser=null; currentIsAdmin=false; currentApplication=null; previewMode=false;
+  currentUser=null; currentIsAdmin=false; currentApplication=null; previewMode=false; myProfile=null;
   $("#instructorApp").hidden=true;
   $("#applicationPanel").hidden=true;
   $("#loginPanel").hidden=false;
   ["#vodList","#inquiryList","#instructorGallery","#applicationList"].forEach(id=>{const el=$(id); if(el) el.innerHTML="";});
-  loadPublicGallery();
+  $("#profileForm")?.reset();
+  const pv=$("#profPhotoPreview"); if(pv) pv.hidden=true;
+  loadPublicGallery(); loadTeam();
 }
 
 /* ---------- 강사 데이터 (Supabase 연결 시) ---------- */
@@ -614,6 +616,104 @@ async function uploadPhoto(e){
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
+/* ---------- 강사 소개 (강사 본인이 직접 등록) ---------- */
+let myProfile=null;
+const PROFILE_BUCKET="profile-photos";
+function profilePhotoUrl(sb,path){return path?sb.storage.from(PROFILE_BUCKET).getPublicUrl(path).data.publicUrl:"";}
+
+async function loadTeam(){
+  const box=$("#teamList"); if(!box) return;
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  const cols=currentIsAdmin?"user_id,name,headline,career,photo_path,admin_hidden":"name,headline,career,photo_path";
+  let q=sb.from("instructor_profiles").select(cols).eq("published",true).order("name");
+  if(!currentIsAdmin) q=q.eq("admin_hidden",false);
+  const {data,error}=await q;
+  if(error||!data) return;
+  $("#teamEmpty").hidden=data.length>0;
+  box.innerHTML=data.map(p=>{
+    const photo=p.photo_path
+      ?`<img src="${escapeHtml(profilePhotoUrl(sb,p.photo_path))}" alt="${escapeHtml(p.name)} 강사 사진" width="240" height="240" loading="lazy">`
+      :`<div class="team-ph" aria-hidden="true">${escapeHtml([...p.name][0]||"")}</div>`;
+    const adm=currentIsAdmin
+      ?`<button type="button" class="btn ghost small" data-hide-uid="${escapeHtml(p.user_id)}" data-hide="${p.admin_hidden?"0":"1"}">${p.admin_hidden?"다시 보이기":"숨기기"}</button>`:"";
+    return `<article class="card team-card${p.admin_hidden?" is-hidden":""}">${photo}
+      <h3>${escapeHtml(p.name)}</h3>
+      ${p.headline?`<p class="team-head">${escapeHtml(p.headline)}</p>`:""}
+      ${p.career?`<p class="team-career">${escapeHtml(p.career)}</p>`:""}
+      ${p.admin_hidden?`<p class="note">숨김 처리됨 · 관리자에게만 보입니다</p>`:""}${adm}</article>`;
+  }).join("");
+  $$("[data-hide-uid]",box).forEach(btn=>btn.addEventListener("click",async()=>{
+    btn.disabled=true;
+    const {error}=await sb.rpc("set_profile_hidden",{target:btn.dataset.hideUid,hide:btn.dataset.hide==="1"});
+    if(error){btn.disabled=false;alert("처리하지 못했습니다. 관리자 계정으로 로그인했는지 확인해 주세요.");return;}
+    loadTeam();
+  }));
+}
+
+async function loadMyProfile(){
+  if(!currentUser) return;
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  const {data}=await sb.from("instructor_profiles")
+    .select("name,headline,career,photo_path,published").eq("user_id",currentUser.id).maybeSingle();
+  myProfile=data||null;
+  $("#profName").value=(data&&data.name)||(currentApplication&&currentApplication.name)||"";
+  $("#profHeadline").value=(data&&data.headline)||"";
+  $("#profCareer").value=(data&&data.career)||"";
+  $("#profPublish").checked=!!(data&&data.published);
+  const pv=$("#profPhotoPreview");
+  if(data&&data.photo_path){pv.src=profilePhotoUrl(sb,data.photo_path);pv.hidden=false;}
+  else pv.hidden=true;
+}
+
+// 사진을 가운데 기준 정사각형으로 잘라 작게 줄입니다(용량 절약).
+async function resizeSquare(file,size){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+    const side=Math.min(img.naturalWidth,img.naturalHeight);
+    const c=document.createElement("canvas"); c.width=c.height=size;
+    c.getContext("2d").drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("toBlob")),"image/jpeg",0.85));
+  }finally{URL.revokeObjectURL(url);}
+}
+
+async function saveProfile(e){
+  e.preventDefault();
+  if(!currentUser) return;
+  const status=$("#profileStatus"), btn=$("#profileSave");
+  const name=$("#profName").value.trim();
+  if(!name){status.textContent="이름을 입력해 주세요.";return;}
+  const sb=await getSupabase().catch(()=>null); if(!sb) return;
+  btn.disabled=true; status.textContent="저장하는 중입니다...";
+  let photoPath=myProfile?myProfile.photo_path:null, oldPath=null, newPath=null;
+  const file=$("#profPhoto").files[0];
+  if(file){
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){btn.disabled=false;status.textContent="사진은 JPG, PNG, WEBP 파일만 올릴 수 있습니다.";return;}
+    let blob;
+    try{blob=await resizeSquare(file,480);}catch{btn.disabled=false;status.textContent="사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.";return;}
+    newPath=`${currentUser.id}/${Date.now()}.jpg`;
+    const up=await sb.storage.from(PROFILE_BUCKET).upload(newPath,blob,{contentType:"image/jpeg"});
+    if(up.error){btn.disabled=false;status.textContent="사진 업로드에 실패했습니다. 승인된 강사로 로그인했는지 확인해 주세요.";return;}
+    oldPath=photoPath; photoPath=newPath;
+  }
+  const row={name,headline:$("#profHeadline").value.trim()||null,career:$("#profCareer").value.trim()||null,
+    photo_path:photoPath,published:$("#profPublish").checked,updated_at:new Date().toISOString()};
+  const res=myProfile
+    ?await sb.from("instructor_profiles").update(row).eq("user_id",currentUser.id).select("user_id")
+    :await sb.from("instructor_profiles").insert({user_id:currentUser.id,...row}).select("user_id");
+  btn.disabled=false;
+  if(res.error||!res.data||!res.data.length){
+    // 새로 올린 사진은 아직 어디에도 연결되지 않았으므로 정리해도 안전합니다.
+    if(newPath) await sb.storage.from(PROFILE_BUCKET).remove([newPath]).catch(()=>{});
+    status.textContent="저장하지 못했습니다. 승인된 강사로 로그인했는지 확인해 주세요.";
+    return;
+  }
+  if(oldPath) sb.storage.from(PROFILE_BUCKET).remove([oldPath]).catch(()=>{});
+  $("#profPhoto").value="";
+  status.textContent=row.published?"저장했습니다. 홈페이지 강사 소개에 공개 중입니다.":"저장했습니다. 공개에 동의하기 전까지는 홈페이지에 나타나지 않습니다.";
+  await loadMyProfile(); loadTeam();
+}
+
 /* ---------- 강사 탭 ---------- */
 function bindTabs(){
   $$("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
@@ -630,6 +730,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#googleLoginBtn")?.addEventListener("click",googleLogin);
   $("#logoutBtn")?.addEventListener("click",logout);
   $("#editForm")?.addEventListener("submit",saveEdit);
+  $("#profileForm")?.addEventListener("submit",saveProfile);
+  loadTeam();
   $("#editCancel")?.addEventListener("click",()=>$("#editDialog").close());
   $("#applicationLogoutBtn")?.addEventListener("click",logout);
   $("#applicationForm")?.addEventListener("submit",submitApplication);
